@@ -1,0 +1,108 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; background: #1a1a2e; color: #eee; }
+#app { display: flex; height: 100vh; }
+#sidebar {
+  width: 250px; background: #16213e; padding: 16px; overflow-y: auto; border-right: 1px solid #0f3460;
+  display: flex; flex-direction: column; gap: 14px;
+}
+#sidebar h1 { font-size: 18px; color: #00d2ff; letter-spacing: 1px; }
+#sidebar h2 { font-size: 13px; text-transform: uppercase; color: #888; margin-top: 6px; letter-spacing: 1px; }
+.item-btn {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: #1a1a2e;
+  border: 1px solid #0f3460; border-radius: 8px; cursor: pointer; color: #ccc; font-size: 13px;
+  transition: all .15s;
+}
+.item-btn:hover { background: #0f3460; border-color: #00d2ff; color: #fff; }
+.item-btn.selected { background: #0f3460; border-color: #00d2ff; color: #fff; box-shadow: 0 0 8px rgba(0,210,255,.3); }
+.item-btn.locked { opacity: .45; cursor: pointer; }
+.item-btn .lock-overlay { font-size: 12px; color: #ffd60a; margin-left: auto; text-align: right; flex-shrink: 0; }
+.item-btn.locked:hover { border-color: #ffd60a; color: #ffd60a; }
+.item-btn.afford:hover { border-color: #51cf66; color: #51cf66; }
+.item-btn canvas { background: rgba(0,0,0,.2); border-radius: 4px; flex-shrink: 0; }
+.item-group { margin-top: 6px; }
+.item-group-header {
+  font-size: 11px; text-transform: uppercase; color: #666; letter-spacing: 1px;
+  cursor: pointer; user-select: none; padding: 4px 0; display: flex; align-items: center; gap: 5px;
+}
+.item-group-header:hover { color: #00d2ff; }
+.item-group-header .arrow { font-size: 9px; transition: transform .15s; display: inline-block; }
+.item-group.collapsed .arrow { transform: rotate(-90deg); }
+.item-group-body { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.item-group.collapsed .item-group-body { display: none; }
+.hint { font-size: 11px; color: #666; line-height: 1.5; }
+#game-wrap { flex: 1; position: relative; }
+canvas#game { display: block; width: 100%; height: 100%; cursor: default; }
+#status {
+  position: absolute; bottom: 10px; left: 10px; right: 10px; display: flex; gap: 12px;
+  pointer-events: none; flex-wrap: wrap;
+}
+.robot-card {
+  background: rgba(10,10,30,.8); border: 1px solid #0f3460; border-radius: 10px;
+  padding: 8px 12px; font-size: 12px; min-width: 140px; backdrop-filter: blur(4px);
+}
+.robot-card .name { font-weight: bold; color: #00d2ff; }
+.robot-card .state { color: #aaa; font-size: 11px; }
+.robot-card .job-line { color: #ffd60a; font-size: 10px; margin-top: 2px; }
+.robot-card .skills-line { display: flex; gap: 8px; margin-top: 3px; }
+.skill-chip { font-size: 10px; color: #ccc; display: inline-flex; align-items: center; gap: 3px; }
+.skill-mini { display: inline-block; width: 18px; height: 3px; background: #333; border-radius: 2px; overflow: hidden; }
+.skill-mini > span { display: block; height: 100%; }
+.robot-card .bar { height: 4px; background: #333; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.robot-card .bar > div { height: 100%; background: #00d2ff; transition: width .3s; }
+#coin-display {
+  position: absolute; top: 10px; right: 14px; z-index: 5;
+  background: rgba(10,10,30,.85); border: 1px solid #ffd60a; border-radius: 20px;
+  padding: 6px 16px; font-size: 16px; font-weight: bold; color: #ffd60a;
+  display: flex; align-items: center; gap: 8px; backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+#house-level-wrap {
+  position: absolute; top: 10px; left: 14px; z-index: 5;
+  background: rgba(10,10,30,.85); border: 1px solid #00d2ff; border-radius: 20px;
+  padding: 6px 16px; font-size: 14px; font-weight: bold; color: #00d2ff;
+  pointer-events: none; backdrop-filter: blur(4px); min-width: 110px;
+}
+#house-level-track { height: 4px; background: #333; border-radius: 2px; margin-top: 4px; overflow: hidden; }
+#house-level-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00d2ff, #51cf66); transition: width .4s; }
+#celebration {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 20;
+  background: rgba(10,10,30,.9); border: 2px solid #ffd60a; border-radius: 16px;
+  padding: 16px 32px; font-size: 22px; font-weight: bold; color: #ffd60a; text-align: center;
+  display: none; pointer-events: none; box-shadow: 0 0 30px rgba(255,214,10,.4);
+}
+#tooltip {
+  position: absolute; pointer-events: none; background: rgba(10,10,30,.9); border: 1px solid #0f3460;
+  border-radius: 6px; padding: 6px 10px; font-size: 12px; display: none; z-index: 10;
+}
+#toasts {
+  position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 15;
+  display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none;
+}
+.toast {
+  background: rgba(10,10,30,.92); border: 1px solid #00d2ff; border-radius: 20px;
+  padding: 7px 18px; font-size: 13px; color: #fff; white-space: nowrap;
+  box-shadow: 0 2px 12px rgba(0,210,255,.25); backdrop-filter: blur(4px);
+  animation: toast-in .25s ease-out; transition: opacity .6s;
+}
+.toast.fade { opacity: 0; }
+@keyframes toast-in {
+  from { transform: translateY(-10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+#job-list { display: flex; flex-direction: column; gap: 5px; }
+.job-row {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  padding: 6px 9px; background: #1a1a2e; border: 1px solid #0f3460; border-radius: 8px;
+  font-size: 12px; color: #ccc;
+}
+.job-row .job-name { font-weight: 600; }
+.job-row .job-req { font-size: 10px; color: #888; }
+.job-row .job-holders { width: 100%; font-size: 10px; color: #888; margin-top: 2px; }
+.job-row.held { border-color: #ffd60a; }
+.job-row.held .job-name { color: #ffd60a; }
+.job-row.unavailable { opacity: .45; }
+.side-btn {
+  padding: 9px; background: #1a1a2e; border: 1px solid #0f3460; border-radius: 8px;
+  color: #ccc; cursor: pointer; font-size: 13px;
+}
+.side-btn:hover { border-color: #00d2ff; color: #fff; }
